@@ -22,6 +22,7 @@ GOBIN="$temporary_bin" GOWORK=off GOFLAGS=-mod=mod \
 (
   cd server
   GOWORK=off "$temporary_bin/go-licenses" check ./... \
+    --ignore github.com/bee-san/ParuTracker/server \
     --allowed_licenses=Apache-2.0,BSD-2-Clause,BSD-3-Clause,ISC,MIT,MPL-2.0
 )
 
