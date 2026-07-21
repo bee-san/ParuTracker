@@ -1,0 +1,87 @@
+name: Container
+
+on:
+  workflow_call:
+  push:
+    paths:
+      - "server/**"
+      - "server/Dockerfile"
+      - "compose.yaml"
+      - ".dockerignore"
+      - "tools/generate-container-sboms.sh"
+      - ".github/workflows/container.yml"
+  pull_request:
+    paths:
+      - "server/**"
+      - "server/Dockerfile"
+      - "compose.yaml"
+      - ".dockerignore"
+      - "tools/generate-container-sboms.sh"
+      - ".github/workflows/container.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: Build amd64/arm64 OCI image with attestations
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: server/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: false
+          provenance: mode=max
+          sbom: true
+          tags: parutracker/server:ci-${{ github.sha }}
+          build-args: |
+            VERSION=0.1.0-ci
+            VCS_REF=${{ github.sha }}
+          outputs: type=oci,dest=${{ runner.temp }}/parutracker-image,tar=false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Verify BuildKit metadata
+        env:
+          BUILD_METADATA: ${{ steps.build.outputs.metadata }}
+        run: |
+          jq --exit-status '."containerimage.digest" | startswith("sha256:")' \
+            <<<"$BUILD_METADATA"
+          printf '%s\n' "$BUILD_METADATA" > artifacts-metadata.json
+      - uses: aquasecurity/setup-trivy@v0.2.4
+        with:
+          version: v0.65.0
+          cache: true
+      - name: Scan image vulnerabilities, secrets, and licenses
+        run: |
+          for platform in linux/amd64 linux/arm64; do
+            trivy image \
+              --platform "$platform" \
+              --input "${RUNNER_TEMP}/parutracker-image" \
+              --scanners vuln,secret,license \
+              --ignored-licenses \
+                GPL-2.0-only,GPL-2.0-or-later,GPL-3.0-only,GPL-3.0-or-later \
+              --severity HIGH,CRITICAL \
+              --ignore-unfixed \
+              --exit-code 1
+          done
+      - uses: anchore/sbom-action/download-syft@v0.20.6
+      - name: Generate inspectable SPDX SBOM
+        run: |
+          ./tools/generate-container-sboms.sh \
+            "${RUNNER_TEMP}/parutracker-image" \
+            parutracker-container
+      - uses: actions/upload-artifact@v4
+        with:
+          name: parutracker-container-supply-chain
+          path: |
+            artifacts-metadata.json
+            parutracker-container-*.spdx.json
+          if-no-files-found: error
+          retention-days: 14

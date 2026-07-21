@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1210",
+      "name": "Household",
+      "created_by": "018f5f8c-7f3b-7d1a-9a31-2b9979af1202",
+      "created_at": "2026-07-01T08:00:00Z",
+      "membership": {
+        "user": {
+          "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1202",
+          "display_name": "Alex"
+        },
+        "role": "owner",
+        "sharing_enabled": true,
+        "sharing_started_at": "2026-07-20T08:00:00Z",
+        "joined_at": "2026-07-01T08:00:00Z"
+      },
+      "member_count": 2
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

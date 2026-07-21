@@ -1,0 +1,42 @@
+{
+  "samples": [
+    {
+      "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1220",
+      "sequence_number": 8142,
+      "captured_at": "2026-07-21T11:59:45Z",
+      "latitude": 48.85672,
+      "longitude": 2.35231,
+      "accuracy_m": 8.4,
+      "altitude_m": 42.1,
+      "vertical_accuracy_m": 5.2,
+      "speed_mps": 1.31,
+      "bearing_deg": 84.2,
+      "bearing_accuracy_deg": 7.0,
+      "activity": {
+        "type": "walking",
+        "confidence": 0.91,
+        "source": "client_activity_recognition"
+      },
+      "battery_percent": 72,
+      "is_charging": false,
+      "is_mock": false,
+      "provider": "fused",
+      "client_timezone": "Europe/Paris",
+      "metadata": {
+        "profile": "balanced",
+        "satellites": 14
+      }
+    },
+    {
+      "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1221",
+      "sequence_number": 8143,
+      "captured_at": "2026-07-21T12:00:05Z",
+      "latitude": 48.85674,
+      "longitude": 2.35267,
+      "accuracy_m": 7.9,
+      "speed_mps": 1.42,
+      "is_mock": false,
+      "provider": "fused"
+    }
+  ]
+}

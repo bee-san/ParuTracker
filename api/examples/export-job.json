@@ -1,0 +1,11 @@
+{
+  "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1260",
+  "status": "queued",
+  "format": "geojson",
+  "datasets": ["raw_samples", "tracks", "visits", "places", "corrections"],
+  "progress_percent": 0,
+  "created_at": "2026-07-21T12:02:00Z",
+  "updated_at": "2026-07-21T12:02:00Z",
+  "artifact": null,
+  "error": null
+}

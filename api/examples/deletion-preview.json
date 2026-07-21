@@ -1,0 +1,22 @@
+{
+  "preview_token": "ptp_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopA",
+  "scope": {
+    "scope": "range",
+    "from": "2026-07-01T00:00:00Z",
+    "to": "2026-07-08T00:00:00Z"
+  },
+  "counts": {
+    "raw_samples": 8432,
+    "tracks": 31,
+    "track_segments": 47,
+    "visits": 16,
+    "places": 0,
+    "activity_corrections": 2
+  },
+  "rebuild_required": true,
+  "expires_at": "2026-07-21T12:17:00Z",
+  "warnings": [
+    "Affected tracks and visits will be rebuilt from remaining samples.",
+    "Existing backups are not modified."
+  ]
+}

@@ -1,0 +1,34 @@
+# Local configuration and credentials
+.env
+*.local
+*.pem
+*.key
+
+# Go
+server/bin/
+server/coverage.out
+server/coverage.html
+
+# Android / Gradle
+.gradle/
+android/.gradle/
+android/local.properties
+android/**/build/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Editors and operating systems
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Test and generated artifacts
+artifacts/
+coverage/
+dist/
+tmp/
+*.log

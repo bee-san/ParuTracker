@@ -1,0 +1,28 @@
+{
+  "type": "FeatureCollection",
+  "bbox": [2.35231, 48.85672, 2.3711, 48.8661],
+  "features": [
+    {
+      "type": "Feature",
+      "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1231",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [2.35231, 48.85672],
+          [2.3602, 48.8614],
+          [2.3711, 48.8661]
+        ]
+      },
+      "properties": {
+        "track_id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1230",
+        "segment_id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1231",
+        "started_at": "2026-07-21T07:35:00Z",
+        "ended_at": "2026-07-21T08:05:00Z",
+        "activity": "walking",
+        "confidence": 0.88,
+        "source": "client_activity_recognition",
+        "corrected": false
+      }
+    }
+  ]
+}

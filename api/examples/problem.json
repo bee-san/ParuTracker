@@ -1,0 +1,16 @@
+{
+  "type": "https://parutracker.local/problems/validation",
+  "title": "Request validation failed",
+  "status": 400,
+  "detail": "One or more request fields are invalid.",
+  "instance": "/api/v1/samples:batch",
+  "code": "invalid_request",
+  "request_id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1299",
+  "errors": [
+    {
+      "path": "samples.1.latitude",
+      "code": "out_of_range",
+      "message": "latitude must be between -90 and 90"
+    }
+  ]
+}

@@ -1,0 +1,255 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  packages: write
+  id-token: write
+  attestations: write
+
+jobs:
+  gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Require an exact semantic tag
+        id: version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          semver='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-((0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*)(\.(0|[1-9][0-9]*|[0-9]*[A-Za-z-][0-9A-Za-z-]*))*))?$'
+          if [[ ! "$RELEASE_TAG" =~ $semver ]]; then
+            printf 'release tag must be exact SemVer without build metadata: %s\n' \
+              "$RELEASE_TAG" >&2
+            exit 1
+          fi
+          printf 'version=%s\n' "${RELEASE_TAG#v}" >>"$GITHUB_OUTPUT"
+      - name: Require completed physical-device, OEM, battery, and policy evidence
+        run: ./tools/check-release-evidence.sh "${{ github.ref_name }}"
+
+  server:
+    needs: gate
+    uses: ./.github/workflows/server.yml
+
+  android:
+    needs: gate
+    uses: ./.github/workflows/android.yml
+
+  container:
+    needs: gate
+    uses: ./.github/workflows/container.yml
+
+  e2e:
+    needs: gate
+    uses: ./.github/workflows/e2e.yml
+
+  security:
+    needs: gate
+    uses: ./.github/workflows/security.yml
+
+  signed-android:
+    needs: [gate, android, e2e, security]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: actions/download-artifact@v4
+        with:
+          name: parutracker-android-candidates
+          path: artifacts/android
+      - name: Sign and verify both release flavors
+        run: |
+          ./tools/sign-android-artifacts.sh \
+            artifacts/android artifacts/release-android \
+            "${{ needs.gate.outputs.version }}"
+      - name: Generate signed Android SBOM
+        uses: anchore/sbom-action@v0.20.6
+        with:
+          path: artifacts/release-android
+          format: spdx-json
+          output-file: artifacts/release-android/parutracker-android.spdx.json
+          upload-artifact: false
+      - name: Attest signed APK provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: artifacts/release-android/*.apk
+      - name: Upload signed release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-android-${{ needs.gate.outputs.version }}
+          path: artifacts/release-android/
+          if-no-files-found: error
+          retention-days: 30
+
+  release-container:
+    needs: [gate, server, container, e2e, security]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      image: ${{ steps.image.outputs.reference }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set immutable image reference
+        id: image
+        env:
+          REPOSITORY: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          repository="${REPOSITORY,,}"
+          printf 'reference=ghcr.io/%s/server:%s\n' \
+            "$repository" "$RELEASE_TAG" >>"$GITHUB_OUTPUT"
+      - name: Build and push exact-tag multi-architecture image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: server/Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          provenance: mode=max
+          sbom: true
+          tags: ${{ steps.image.outputs.reference }}
+          build-args: |
+            VERSION=${{ needs.gate.outputs.version }}
+            VCS_REF=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - uses: sigstore/cosign-installer@v3.9.2
+      - name: Sign exact image digest without a latest tag
+        env:
+          IMAGE: ${{ steps.image.outputs.reference }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: cosign sign --yes "${IMAGE}@${DIGEST}"
+      - name: Publish GitHub build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-name: ${{ steps.image.outputs.reference }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+      - uses: aquasecurity/setup-trivy@v0.2.4
+        with:
+          version: v0.65.0
+          cache: true
+      - name: Re-scan the pushed release digest
+        env:
+          IMAGE: ${{ steps.image.outputs.reference }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          for platform in linux/amd64 linux/arm64; do
+            trivy image \
+              --platform "$platform" \
+              --scanners vuln,secret,license \
+              --ignored-licenses \
+                GPL-2.0-only,GPL-2.0-or-later,GPL-3.0-only,GPL-3.0-or-later \
+              --severity HIGH,CRITICAL \
+              --ignore-unfixed \
+              --exit-code 1 \
+              "${IMAGE}@${DIGEST}"
+          done
+      - uses: anchore/sbom-action/download-syft@v0.20.6
+      - name: Export release SBOM and digest record
+        env:
+          IMAGE: ${{ steps.image.outputs.reference }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          mkdir -p artifacts/release-container
+          for architecture in amd64 arm64; do
+            syft "${IMAGE}@${DIGEST}" \
+              --platform "linux/$architecture" \
+              --output \
+                "spdx-json=artifacts/release-container/parutracker-container-$architecture.spdx.json"
+          done
+          {
+            printf 'image=%s\n' "$IMAGE"
+            printf 'digest=%s\n' "$DIGEST"
+            printf 'signature=cosign-keyless\n'
+            printf 'provenance=buildkit-max-and-github-attestation\n'
+          } > artifacts/release-container/IMAGE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-container-${{ needs.gate.outputs.version }}
+          path: artifacts/release-container/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: [gate, server, android, container, e2e, security, signed-android, release-container]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: artifacts/release
+          merge-multiple: true
+      - name: Assemble release checksums and safety notice
+        env:
+          VERSION: ${{ needs.gate.outputs.version }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          cp "docs/release-validation/${VERSION}.md" \
+            "artifacts/release/release-validation-${VERSION}.md"
+          (
+            cd artifacts/release
+            find . -maxdepth 1 -type f \
+              ! -name 'RELEASE-SHA256SUMS' \
+              -printf '%P\n' |
+              sort |
+              xargs sha256sum > RELEASE-SHA256SUMS
+            sha256sum --check RELEASE-SHA256SUMS
+          )
+          cat > artifacts/release-body.md <<EOF
+          ## Release gate
+
+          This release was published only after the versioned physical-device,
+          OEM, battery, privacy, security, backup/restore, and upgrade evidence
+          passed. The evidence record is attached and remains subject to its
+          documented device coverage and limitations.
+
+          ## Safety limitation
+
+          ParuTracker is not an emergency service, crash detector, or personal
+          safety monitor. Location can be delayed, missing, or inaccurate.
+          Never rely on it to determine whether someone is safe or to delay
+          contacting emergency services.
+
+          Operators must read the tagged deployment, backup, and upgrade
+          documentation. Database migrations can make container rollback
+          unsafe; no moving \`latest\` image is published.
+          EOF
+      - name: Publish immutable semantic release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: ParuTracker ${{ needs.gate.outputs.version }}
+          tag_name: ${{ github.ref_name }}
+          body_path: artifacts/release-body.md
+          generate_release_notes: true
+          make_latest: false
+          prerelease: ${{ contains(github.ref_name, '-') }}
+          fail_on_unmatched_files: true
+          files: artifacts/release/*

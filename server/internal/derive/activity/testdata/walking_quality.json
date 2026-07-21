@@ -1,0 +1,14 @@
+{
+  "minimum_precision": 0.8,
+  "minimum_recall": 0.8,
+  "cases": [
+    {"name": "steady walk", "speeds_mps": [1.1, 1.2, 1.3, 1.2, 1.1], "walking": true},
+    {"name": "slow walk", "speeds_mps": [0.6, 0.8, 0.7, 0.9, 0.8], "walking": true},
+    {"name": "walk with gps spike", "speeds_mps": [1.2, 1.3, 18.0, 1.1, 1.2], "walking": true},
+    {"name": "walk with brief stop", "speeds_mps": [1.0, 0.0, 1.1, 1.2, 1.0], "walking": true},
+    {"name": "stationary drift", "speeds_mps": [0.05, 0.1, 0.2, 0.1, 0.05], "walking": false},
+    {"name": "run", "speeds_mps": [2.8, 3.0, 2.9, 3.1, 2.8], "walking": false},
+    {"name": "bike", "speeds_mps": [4.0, 4.5, 5.0, 4.2, 4.8], "walking": false},
+    {"name": "car in traffic", "speeds_mps": [3.5, 8.0, 12.0, 7.0, 4.0], "walking": false}
+  ]
+}

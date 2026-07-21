@@ -1,0 +1,118 @@
+name: parutracker
+
+services:
+  db:
+    image: postgis/postgis:17-3.5@sha256:404171ea9058c801f405af25d63b3b8e5c9e50f2759e49390dbcc3c7ee533f4d
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      POSTGRES_DB: parutracker
+      POSTGRES_USER: parutracker
+      POSTGRES_PASSWORD: ${PARUTRACKER_DB_PASSWORD:?Set PARUTRACKER_DB_PASSWORD to a random value}
+      POSTGRES_INITDB_ARGS: --auth-host=scram-sha-256
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U parutracker -d parutracker"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+    volumes:
+      - parutracker-db:/var/lib/postgresql/data
+    networks:
+      - backend
+    shm_size: 256mb
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      args:
+        VERSION: ${PARUTRACKER_VERSION:-0.1.0}
+        VCS_REF: ${PARUTRACKER_VCS_REF:-local}
+    image: ${PARUTRACKER_IMAGE:-parutracker/server:0.1.0}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    init: true
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    volumes:
+      - parutracker-exports:/var/lib/parutracker/exports
+    environment:
+      PARUTRACKER_DATABASE_URL: postgres://parutracker:${PARUTRACKER_DB_PASSWORD}@db:5432/parutracker?sslmode=disable
+      PARUTRACKER_PUBLIC_URL: ${PARUTRACKER_PUBLIC_URL:-http://localhost:8080}
+      PARUTRACKER_LISTEN_ADDR: ${PARUTRACKER_LISTEN_ADDR:-:8080}
+      PARUTRACKER_BOOTSTRAP_ADMIN_SECRET: ${PARUTRACKER_BOOTSTRAP_ADMIN_SECRET:?Set PARUTRACKER_BOOTSTRAP_ADMIN_SECRET to a random value}
+      PARUTRACKER_LOG_LEVEL: ${PARUTRACKER_LOG_LEVEL:-info}
+      PARUTRACKER_MIGRATIONS_DIR: /app/migrations
+      PARUTRACKER_EXPORT_DIR: /var/lib/parutracker/exports
+      PARUTRACKER_MAP_STYLE_URL: ${PARUTRACKER_MAP_STYLE_URL:-}
+      PARUTRACKER_GEOCODER_PROVIDER: ${PARUTRACKER_GEOCODER_PROVIDER:-photon}
+      PARUTRACKER_GEOCODER_URL: ${PARUTRACKER_GEOCODER_URL:-}
+      PARUTRACKER_GEOCODER_USER_AGENT: ${PARUTRACKER_GEOCODER_USER_AGENT:-}
+      PARUTRACKER_GEOCODER_RATE_PER_SECOND: ${PARUTRACKER_GEOCODER_RATE_PER_SECOND:-1}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${PARUTRACKER_HOST_ADDR:-127.0.0.1}:${PARUTRACKER_HOST_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD", "/app/parutracker", "healthcheck", "--url", "http://127.0.0.1:8080/readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 12
+      start_period: 10s
+    networks:
+      - backend
+      - frontend
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+  reverse-proxy:
+    image: caddy:2.10.2-alpine@sha256:4c6e91c6ed0e2fa03efd5b44747b625fec79bc9cd06ac5235a779726618e530d
+    profiles: ["reverse-proxy"]
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /config:size=32m
+      - /tmp:size=32m
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - parutracker-caddy-data:/data
+    ports:
+      - "80:80"
+      - "443:443"
+    depends_on:
+      server:
+        condition: service_healthy
+    networks:
+      - frontend
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    cap_add:
+      - NET_BIND_SERVICE
+
+volumes:
+  parutracker-db:
+  parutracker-exports:
+  parutracker-caddy-data:
+
+networks:
+  backend:
+    internal: true
+  frontend:

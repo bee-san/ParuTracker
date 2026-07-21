@@ -1,0 +1,55 @@
+name: Server
+
+on:
+  workflow_call:
+  push:
+    paths:
+      - "server/**"
+      - "go.work"
+      - ".github/workflows/server.yml"
+  pull_request:
+    paths:
+      - "server/**"
+      - "go.work"
+      - ".github/workflows/server.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5@sha256:404171ea9058c801f405af25d63b3b8e5c9e50f2759e49390dbcc3c7ee533f4d
+        env:
+          POSTGRES_DB: parutracker_test
+          POSTGRES_USER: parutracker
+          POSTGRES_PASSWORD: parutracker_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U parutracker -d parutracker_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PARUTRACKER_TEST_DATABASE_URL: postgres://parutracker:parutracker_test@localhost:5432/parutracker_test?sslmode=disable
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - name: Format
+        run: test -z "$(find server -path server/vendor -prune -o -type f -name '*.go' -exec gofmt -l {} +)"
+      - name: Vet
+        working-directory: server
+        run: go vet ./...
+      - name: Test
+        working-directory: server
+        run: go test -race -coverprofile=coverage.out ./...
+      - name: Build
+        working-directory: server
+        run: GOWORK=off go build -mod=vendor -trimpath ./cmd/parutracker

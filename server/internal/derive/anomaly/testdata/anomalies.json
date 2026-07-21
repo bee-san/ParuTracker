@@ -1,0 +1,40 @@
+{
+  "samples": [
+    {
+      "id": "null-island",
+      "captured_at": "2026-01-01T10:00:00Z",
+      "received_at": "2026-01-01T10:00:10Z",
+      "latitude": 0,
+      "longitude": 0,
+      "accuracy_m": 5,
+      "reasons": ["null_island"]
+    },
+    {
+      "id": "poor-indoor-fix",
+      "captured_at": "2026-01-01T10:01:00Z",
+      "received_at": "2026-01-01T10:01:10Z",
+      "latitude": 51.5,
+      "longitude": -0.1,
+      "accuracy_m": 150,
+      "reasons": ["poor_accuracy"]
+    },
+    {
+      "id": "future-clock",
+      "captured_at": "2026-01-01T11:00:00Z",
+      "received_at": "2026-01-01T10:02:00Z",
+      "latitude": 51.5,
+      "longitude": -0.1,
+      "accuracy_m": 10,
+      "reasons": ["impossible_timestamp"]
+    },
+    {
+      "id": "valid",
+      "captured_at": "2026-01-01T10:03:00Z",
+      "received_at": "2026-01-01T10:03:10Z",
+      "latitude": 51.5001,
+      "longitude": -0.1001,
+      "accuracy_m": 10,
+      "reasons": []
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "circle_id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1210",
+  "generated_at": "2026-07-21T12:00:00Z",
+  "data": [
+    {
+      "member": {
+        "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1202",
+        "display_name": "Alex"
+      },
+      "sharing_enabled": true,
+      "location": {
+        "sample_id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1220",
+        "captured_at": "2026-07-21T11:59:45Z",
+        "received_at": "2026-07-21T11:59:47Z",
+        "position": {
+          "latitude": 48.85672,
+          "longitude": 2.35231
+        },
+        "accuracy_m": 8.4,
+        "activity": {
+          "type": "walking",
+          "confidence": 0.91,
+          "source": "client_activity_recognition",
+          "corrected": false
+        },
+        "battery_percent": 72,
+        "is_charging": false,
+        "age_seconds": 15,
+        "freshness": "fresh"
+      }
+    },
+    {
+      "member": {
+        "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1204",
+        "display_name": "Sam"
+      },
+      "sharing_enabled": false,
+      "location": null
+    }
+  ]
+}

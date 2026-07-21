@@ -1,0 +1,21 @@
+.git
+.github
+.gradle
+.env
+*.dump
+*.jks
+*.key
+*.keystore
+*.pem
+android
+artifacts
+backups
+docs
+plan.md
+**/build
+**/*.log
+server/bin
+server/coverage.out
+tmp
+
+# The build is offline and intentionally includes server/vendor.

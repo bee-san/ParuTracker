@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1230",
+      "user_id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1202",
+      "started_at": "2026-07-21T07:35:00Z",
+      "ended_at": "2026-07-21T08:05:00Z",
+      "distance_m": 2314.6,
+      "duration_s": 1800,
+      "dominant_activity": "walking",
+      "confidence": 0.88,
+      "algorithm_version": "activity-v1",
+      "updated_at": "2026-07-21T08:06:12Z",
+      "bounds": {
+        "west": 2.3518,
+        "south": 48.8562,
+        "east": 2.3711,
+        "north": 48.8661
+      }
+    }
+  ],
+  "pagination": {
+    "has_more": false,
+    "next_cursor": null
+  }
+}

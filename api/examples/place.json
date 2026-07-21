@@ -1,0 +1,17 @@
+{
+  "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1240",
+  "name": "Home",
+  "category": "home",
+  "center": {
+    "latitude": 48.85672,
+    "longitude": 2.35231
+  },
+  "radius_m": 65,
+  "source": "manual",
+  "visit_count": 18,
+  "first_seen_at": "2026-06-01T17:00:00Z",
+  "last_seen_at": "2026-07-21T07:35:00Z",
+  "manually_edited_at": "2026-07-02T18:12:00Z",
+  "created_at": "2026-07-02T18:12:00Z",
+  "updated_at": "2026-07-21T08:06:12Z"
+}

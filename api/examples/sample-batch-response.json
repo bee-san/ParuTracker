@@ -1,0 +1,15 @@
+{
+  "accepted_ids": [
+    "018f5f8c-7f3b-7d1a-9a31-2b9979af1220"
+  ],
+  "duplicate_ids": [],
+  "rejected": [
+    {
+      "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1221",
+      "code": "duplicate_sequence",
+      "message": "sequence_number 8143 was already used by another sample"
+    }
+  ],
+  "server_time": "2026-07-21T12:00:08Z",
+  "next_cursor": null
+}

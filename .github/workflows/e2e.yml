@@ -1,0 +1,43 @@
+name: End To End
+
+on:
+  workflow_call:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  openapi:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate OpenAPI contract and examples
+        run: ./tools/validate-openapi.sh
+
+  compose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PARUTRACKER_HOST_PORT: "18080"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clean deploy, API/workers, and graceful restart
+        run: ./tools/verify-compose.sh
+
+  operations:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        script:
+          - verify-backup-restore.sh
+          - verify-migrations.sh
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run isolated operations drill
+        run: "./tools/${{ matrix.script }}"

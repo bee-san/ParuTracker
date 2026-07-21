@@ -1,0 +1,597 @@
+{
+  "formatVersion": 1,
+  "database": {
+    "version": 3,
+    "identityHash": "b40e5b717f1996736ed1da38f76e80e0",
+    "entities": [
+      {
+        "tableName": "observations",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`server_scope` TEXT NOT NULL, `id` TEXT NOT NULL, `client_instance_id` TEXT NOT NULL, `sequence_number` INTEGER NOT NULL, `captured_at_ms` INTEGER NOT NULL, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `accuracy_m` REAL NOT NULL, `altitude_m` REAL, `vertical_accuracy_m` REAL, `speed_mps` REAL, `bearing_deg` REAL, `bearing_accuracy_deg` REAL, `activity_type` TEXT, `activity_confidence` REAL, `activity_source` TEXT, `battery_percent` INTEGER, `is_charging` INTEGER, `is_mock` INTEGER NOT NULL, `provider` TEXT NOT NULL, `client_timezone` TEXT, `metadata_json` TEXT, `upload_state` TEXT NOT NULL, `attempt_count` INTEGER NOT NULL, `last_attempt_at_ms` INTEGER, `next_attempt_at_ms` INTEGER NOT NULL, `last_error_code` TEXT, `last_error_message` TEXT, `created_at_ms` INTEGER NOT NULL, PRIMARY KEY(`server_scope`, `id`))",
+        "fields": [
+          {
+            "fieldPath": "serverScope",
+            "columnName": "server_scope",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "clientInstanceId",
+            "columnName": "client_instance_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "sequenceNumber",
+            "columnName": "sequence_number",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "capturedAtMs",
+            "columnName": "captured_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "latitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "longitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accuracyMetres",
+            "columnName": "accuracy_m",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "altitudeMetres",
+            "columnName": "altitude_m",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "verticalAccuracyMetres",
+            "columnName": "vertical_accuracy_m",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "speedMetresPerSecond",
+            "columnName": "speed_mps",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bearingDegrees",
+            "columnName": "bearing_deg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "bearingAccuracyDegrees",
+            "columnName": "bearing_accuracy_deg",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "activityType",
+            "columnName": "activity_type",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activityConfidence",
+            "columnName": "activity_confidence",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "activitySource",
+            "columnName": "activity_source",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "batteryPercent",
+            "columnName": "battery_percent",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "isCharging",
+            "columnName": "is_charging",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "isMock",
+            "columnName": "is_mock",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "provider",
+            "columnName": "provider",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "clientTimezone",
+            "columnName": "client_timezone",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "metadataJson",
+            "columnName": "metadata_json",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "uploadState",
+            "columnName": "upload_state",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "attemptCount",
+            "columnName": "attempt_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastAttemptAtMs",
+            "columnName": "last_attempt_at_ms",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "nextAttemptAtMs",
+            "columnName": "next_attempt_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastErrorCode",
+            "columnName": "last_error_code",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "lastErrorMessage",
+            "columnName": "last_error_message",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "createdAtMs",
+            "columnName": "created_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "server_scope",
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_observations_device_sequence",
+            "unique": true,
+            "columnNames": [
+              "server_scope",
+              "client_instance_id",
+              "sequence_number"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_observations_device_sequence` ON `${TABLE_NAME}` (`server_scope`, `client_instance_id`, `sequence_number`)"
+          },
+          {
+            "name": "index_observations_pending_batch",
+            "unique": false,
+            "columnNames": [
+              "server_scope",
+              "upload_state",
+              "next_attempt_at_ms",
+              "sequence_number"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_observations_pending_batch` ON `${TABLE_NAME}` (`server_scope`, `upload_state`, `next_attempt_at_ms`, `sequence_number`)"
+          }
+        ]
+      },
+      {
+        "tableName": "latest_locations",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`server_scope` TEXT NOT NULL, `circle_id` TEXT NOT NULL, `member_id` TEXT NOT NULL, `display_name` TEXT NOT NULL, `latitude` REAL NOT NULL, `longitude` REAL NOT NULL, `accuracy_m` REAL NOT NULL, `captured_at_ms` INTEGER NOT NULL, `activity_type` TEXT NOT NULL, `activity_confidence` REAL, `battery_percent` INTEGER, `sharing_enabled` INTEGER NOT NULL, `cached_at_ms` INTEGER NOT NULL, PRIMARY KEY(`server_scope`, `circle_id`, `member_id`))",
+        "fields": [
+          {
+            "fieldPath": "serverScope",
+            "columnName": "server_scope",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "circleId",
+            "columnName": "circle_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "memberId",
+            "columnName": "member_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "displayName",
+            "columnName": "display_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "latitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "longitude",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accuracyMetres",
+            "columnName": "accuracy_m",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "capturedAtMs",
+            "columnName": "captured_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activityType",
+            "columnName": "activity_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "activityConfidence",
+            "columnName": "activity_confidence",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "batteryPercent",
+            "columnName": "battery_percent",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "sharingEnabled",
+            "columnName": "sharing_enabled",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cachedAtMs",
+            "columnName": "cached_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "server_scope",
+            "circle_id",
+            "member_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_latest_locations_server_scope_circle_id_captured_at_ms",
+            "unique": false,
+            "columnNames": [
+              "server_scope",
+              "circle_id",
+              "captured_at_ms"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_latest_locations_server_scope_circle_id_captured_at_ms` ON `${TABLE_NAME}` (`server_scope`, `circle_id`, `captured_at_ms`)"
+          }
+        ]
+      },
+      {
+        "tableName": "timeline_days",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`server_scope` TEXT NOT NULL, `user_id` TEXT NOT NULL, `local_date` TEXT NOT NULL, `timezone` TEXT NOT NULL, `day_started_at_ms` INTEGER NOT NULL, `day_ended_at_ms` INTEGER NOT NULL, `distance_m` REAL NOT NULL, `moving_duration_s` INTEGER NOT NULL, `stationary_duration_s` INTEGER NOT NULL, `confirmed_place_count` INTEGER NOT NULL, `etag` TEXT, `cached_at_ms` INTEGER NOT NULL, PRIMARY KEY(`server_scope`, `user_id`, `local_date`, `timezone`))",
+        "fields": [
+          {
+            "fieldPath": "serverScope",
+            "columnName": "server_scope",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "user_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timezone",
+            "columnName": "timezone",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dayStartedAtMs",
+            "columnName": "day_started_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "dayEndedAtMs",
+            "columnName": "day_ended_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "distanceMetres",
+            "columnName": "distance_m",
+            "affinity": "REAL",
+            "notNull": true
+          },
+          {
+            "fieldPath": "movingDurationSeconds",
+            "columnName": "moving_duration_s",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "stationaryDurationSeconds",
+            "columnName": "stationary_duration_s",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "confirmedPlaceCount",
+            "columnName": "confirmed_place_count",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "etag",
+            "columnName": "etag",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "cachedAtMs",
+            "columnName": "cached_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "server_scope",
+            "user_id",
+            "local_date",
+            "timezone"
+          ]
+        }
+      },
+      {
+        "tableName": "timeline_items",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`server_scope` TEXT NOT NULL, `user_id` TEXT NOT NULL, `local_date` TEXT NOT NULL, `timezone` TEXT NOT NULL, `item_id` TEXT NOT NULL, `ordinal` INTEGER NOT NULL, `item_type` TEXT NOT NULL, `started_at_ms` INTEGER NOT NULL, `ended_at_ms` INTEGER NOT NULL, `title` TEXT, `activity_type` TEXT, `distance_m` REAL, `confidence` REAL, `latitude` REAL, `longitude` REAL, `radius_m` REAL, `status` TEXT, PRIMARY KEY(`server_scope`, `user_id`, `local_date`, `timezone`, `item_id`), FOREIGN KEY(`server_scope`, `user_id`, `local_date`, `timezone`) REFERENCES `timeline_days`(`server_scope`, `user_id`, `local_date`, `timezone`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "fields": [
+          {
+            "fieldPath": "serverScope",
+            "columnName": "server_scope",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "userId",
+            "columnName": "user_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "localDate",
+            "columnName": "local_date",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "timezone",
+            "columnName": "timezone",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "itemId",
+            "columnName": "item_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "ordinal",
+            "columnName": "ordinal",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "itemType",
+            "columnName": "item_type",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "startedAtMs",
+            "columnName": "started_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "endedAtMs",
+            "columnName": "ended_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "title",
+            "columnName": "title",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "activityType",
+            "columnName": "activity_type",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "distanceMetres",
+            "columnName": "distance_m",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "confidence",
+            "columnName": "confidence",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "latitude",
+            "columnName": "latitude",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "longitude",
+            "columnName": "longitude",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "radiusMetres",
+            "columnName": "radius_m",
+            "affinity": "REAL"
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT"
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "server_scope",
+            "user_id",
+            "local_date",
+            "timezone",
+            "item_id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_timeline_items_server_scope_user_id_local_date_timezone",
+            "unique": false,
+            "columnNames": [
+              "server_scope",
+              "user_id",
+              "local_date",
+              "timezone"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_timeline_items_server_scope_user_id_local_date_timezone` ON `${TABLE_NAME}` (`server_scope`, `user_id`, `local_date`, `timezone`)"
+          },
+          {
+            "name": "index_timeline_items_server_scope_user_id_local_date_timezone_ordinal",
+            "unique": true,
+            "columnNames": [
+              "server_scope",
+              "user_id",
+              "local_date",
+              "timezone",
+              "ordinal"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_timeline_items_server_scope_user_id_local_date_timezone_ordinal` ON `${TABLE_NAME}` (`server_scope`, `user_id`, `local_date`, `timezone`, `ordinal`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "timeline_days",
+            "onDelete": "CASCADE",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "server_scope",
+              "user_id",
+              "local_date",
+              "timezone"
+            ],
+            "referencedColumns": [
+              "server_scope",
+              "user_id",
+              "local_date",
+              "timezone"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "response_cache",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`server_scope` TEXT NOT NULL, `cache_key` TEXT NOT NULL, `etag` TEXT, `payload_json` TEXT NOT NULL, `cached_at_ms` INTEGER NOT NULL, PRIMARY KEY(`server_scope`, `cache_key`))",
+        "fields": [
+          {
+            "fieldPath": "serverScope",
+            "columnName": "server_scope",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cacheKey",
+            "columnName": "cache_key",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "etag",
+            "columnName": "etag",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "payloadJson",
+            "columnName": "payload_json",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "cachedAtMs",
+            "columnName": "cached_at_ms",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "server_scope",
+            "cache_key"
+          ]
+        }
+      }
+    ],
+    "setupQueries": [
+      "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b40e5b717f1996736ed1da38f76e80e0')"
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1250",
+  "user_id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1202",
+  "place_id": null,
+  "started_at": "2026-07-21T08:05:00Z",
+  "ended_at": "2026-07-21T10:20:00Z",
+  "duration_s": 8100,
+  "center": {
+    "latitude": 48.8661,
+    "longitude": 2.3711
+  },
+  "radius_m": 31.4,
+  "status": "suggested",
+  "confidence": 0.82,
+  "confidence_factors": [
+    {
+      "name": "dwell",
+      "score": 0.94
+    },
+    {
+      "name": "stationary_evidence",
+      "score": 0.77
+    }
+  ],
+  "name": null,
+  "manual_override": false,
+  "algorithm_version": "stay-v1",
+  "updated_at": "2026-07-21T10:21:10Z"
+}

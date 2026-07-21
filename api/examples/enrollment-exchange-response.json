@@ -1,0 +1,43 @@
+{
+  "token_type": "Bearer",
+  "device_token": "ptd_ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopA",
+  "user": {
+    "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1202",
+    "display_name": "Alex",
+    "timezone": "Europe/Paris",
+    "created_at": "2026-07-21T11:59:58Z"
+  },
+  "device": {
+    "id": "018f5f8c-7f3b-7d1a-9a31-2b9979af1203",
+    "name": "Alex's Pixel",
+    "platform": "android",
+    "app_version": "1.0.0",
+    "created_at": "2026-07-21T11:59:58Z",
+    "last_seen_at": "2026-07-21T11:59:58Z",
+    "revoked_at": null,
+    "is_current": true
+  },
+  "server": {
+    "name": "ParuTracker",
+    "server_version": "1.0.0",
+    "supported_api_versions": ["v1"],
+    "server_time": "2026-07-21T12:00:00Z",
+    "capabilities": {
+      "websocket": true,
+      "exports": true,
+      "deletion": true,
+      "reverse_geocoding": false,
+      "map_style_url": "https://maps.example.net/styles/household/style.json",
+      "geocoder_attribution": null,
+      "insecure_http": false
+    },
+    "limits": {
+      "samples_per_batch": 500,
+      "batch_compressed_bytes": 2097152,
+      "batch_decompressed_bytes": 10485760,
+      "history_range_days": 31,
+      "page_size_max": 100,
+      "geojson_points_max": 10000
+    }
+  }
+}

@@ -1,0 +1,17 @@
+title = "ParuTracker secret scanning"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Exact synthetic credentials and standards fixtures"
+regexTarget = "match"
+regexes = [
+  '''ptd_7MT9pH2nR4vK8xQ3cD6sW1yF5aJ0uB2e''',
+  '''ptp_8hT2qP9vK4mR7xD3sF6nW1yJ5aC0uB2e''',
+  '''ptp_12345678901234567890123456789012''',
+  '''deletion-key-123456''',
+  '''correction-key-12345''',
+  '''dGhlIHNhbXBsZSBub25jZQ==''',
+  '''token, malicious/compromised''',
+]
