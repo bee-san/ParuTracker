@@ -99,8 +99,9 @@ user_count_before="$(
 restart_started_at="$(docker inspect --format '{{.State.StartedAt}}' "$server_id")"
 restart_requested_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 docker compose restart --timeout 30 server
-docker compose up -d --wait server
+docker compose up -d --wait --no-recreate server
 
+server_id="$(docker compose ps --quiet server)"
 new_started_at="$(docker inspect --format '{{.State.StartedAt}}' "$server_id")"
 [[ "$new_started_at" != "$restart_started_at" ]]
 curl --fail --silent --show-error "${PARUTRACKER_BASE_URL}/healthz" >/dev/null

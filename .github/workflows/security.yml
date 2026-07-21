@@ -39,7 +39,7 @@ jobs:
             --redact --no-banner --exit-code 1
       - uses: aquasecurity/setup-trivy@v0.3.1
         with:
-          version: v0.65.0
+          version: v0.72.0
           cache: true
       - name: Source vulnerability, secret, and configuration scan
         run: |
