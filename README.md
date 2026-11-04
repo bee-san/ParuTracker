@@ -1,5 +1,7 @@
 # ParuTracker
 
+[![Discord](https://img.shields.io/discord/754001738184392704?logo=discord&label=Discord)](https://discord.skerritt.blog)
+
 ParuTracker is a self-hosted, consent-first Android location history and
 sharing system. It records observations offline, uploads them
 idempotently to a small Go service backed by PostgreSQL/PostGIS, and derives
